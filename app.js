@@ -195,8 +195,8 @@ class simpleLog extends Homey.App {
           ],
           require: false
         });
-        bl.ready.then(async () => {
-          await this.initRealApp();
+        bl.ready.then(() => this.initRealApp()).catch(error => {
+          this.homey.error('Unable to initialize log storage', error);
         });
 
       } catch (error) {

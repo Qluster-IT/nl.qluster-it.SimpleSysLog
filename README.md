@@ -317,6 +317,10 @@ link.
 
 # Changelog
 
+## 4.0.3
+
+- Improved handling of corrupted log indexes and reliability.
+
 ## 4.0.2
 
 - Aligned widget and preview colors with Homey's light and dark palettes.

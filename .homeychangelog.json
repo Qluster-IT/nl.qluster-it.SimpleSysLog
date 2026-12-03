@@ -1483,5 +1483,20 @@
     "ru": "Цвета виджетов и предпросмотра соответствуют светлой и тёмной палитрам Homey.\nВыберите любую видимую часть макета в режиме дизайна или темы, чтобы выделить её в предпросмотре. Цвета фона и рамки записей журнала настраиваются в разделе «Запись» в режиме темы.\nИсправлены названия и фильтрация всех 24 категорий syslog в виджетах и Flow.",
     "ko": "위젯과 미리보기 색상을 Homey의 밝은 모드와 어두운 모드 팔레트에 맞췄습니다.\n디자인 또는 테마에서 보이는 레이아웃 요소를 선택하면 미리보기에서 강조됩니다. 테마 모드의 항목에서 로그 항목의 배경색과 테두리 색상을 설정하세요.\n위젯과 Flow에서 syslog 분류 24개의 이름과 필터링을 수정했습니다.",
     "ar": "تتطابق ألوان الودجات والمعاينات مع لوحات ألوان Homey الفاتحة والداكنة.\nاختر أي جزء ظاهر من التخطيط في وضع التصميم أو السمة لإبرازه في المعاينة. اضبط لون الخلفية والحدود لإدخالات السجل ضمن «إدخال» في وضع السمة.\nتم تصحيح أسماء فئات syslog الأربع والعشرين وتصفيتها في الودجات وتدفقات Flow."
+  },
+  "4.0.3": {
+    "en": "Improved handling of corrupted log indexes and reliability.",
+    "nl": "De verwerking van beschadigde logindexen en de betrouwbaarheid verbeterd.",
+    "da": "Forbedret håndtering af beskadigede logindekser og pålideligheden.",
+    "de": "Umgang mit beschädigten Logindizes und Zuverlässigkeit verbessert.",
+    "es": "Se mejoró el manejo de índices de registro dañados y la fiabilidad.",
+    "fr": "Amélioration de la gestion des index de journaux corrompus et de la fiabilité.",
+    "it": "Migliorata la gestione degli indici dei log danneggiati e l'affidabilità.",
+    "no": "Forbedret håndtering av korrupte loggindekser og påliteligheten.",
+    "sv": "Förbättrad hantering av skadade loggindex och tillförlitlighet.",
+    "pl": "Ulepszono obsługę uszkodzonych indeksów logów i niezawodność.",
+    "ru": "Улучшены обработка повреждённых индексов журналов и надёжность.",
+    "ko": "손상된 로그 인덱스 처리와 안정성을 개선했습니다.",
+    "ar": "تم تحسين التعامل مع فهارس السجلات التالفة وتحسين الموثوقية."
   }
 }

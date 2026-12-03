@@ -513,7 +513,7 @@ test('an append after index EOF prevents caching an incomplete timestamp bound',
   assert.equal((await log.getLogs({ take: 1 })).logs[0].message, 'concurrent future');
 });
 
-test('numeric index scanning preserves legacy integer parsing and rejects invalid offsets', async t => {
+test('numeric index scanning preserves legacy integer parsing and skips invalid offsets', async t => {
   const log = await createLog(t);
   const timestamp = new Date(2026, 0, 2, 12);
   await log.writeLine({ message: 'numeric fields', app: 'app', hostname: 'host', timestamp });
@@ -540,9 +540,98 @@ test('numeric index scanning preserves legacy integer parsing and rejects invali
     assert.equal(Object.hasOwn(entry, 'hostname'), !Number.isNaN(Number.parseInt(fields.hostname, 10)));
   }
   fs.writeFileSync(book.indexFile, `#SimpleSysLogIndexV2\n0;9007199254740992;${length};0;;;;\n`);
-  await assert.rejects(book.getLogs(), /Invalid log index values/);
-  await assert.rejects(book.cursorRowMatches({ message: 'numeric' }, 0), /Invalid log index values/);
+  assert.deepEqual(await book.getLogs(), []);
+  assert.equal(await book.cursorRowMatches({ message: 'numeric' }, 0), false);
+  fs.writeFileSync(book.indexFile, `#SimpleSysLogIndexV2\n0;0;${length};8640000000000000;;;;\n`);
+  assert.deepEqual(await book.getLogs(), []);
+  assert.equal(await book.cursorRowMatches({}, 0), false);
   assert.equal(book.fdRead, null);
+});
+
+test('corrupt index rows survive restart, allow new writes and are counted in exports', async t => {
+  const { Readable } = require('node:stream');
+  t.mock.getter(BL, 'json', () => ({
+    toJson: records => Readable.from((async function* () {
+      const entries = [];
+      for await (const record of records) entries.push(record);
+      yield JSON.stringify(entries);
+    })(), { objectMode: false }),
+    toCsv: async records => records.map(record => record.message).join('\n')
+  }));
+  const errors = [];
+  t.mock.method(BL.homey, 'error', (...args) => errors.push(args));
+  const log = await createLog(t);
+  const timestamp = new Date(2026, 0, 2, 12);
+  await log.writeLine({ message: 'first', timestamp });
+  await log.writeLine({ message: 'second', timestamp });
+  const book = log.getLogBook(timestamp);
+  await book.closeIdleWriteStreams();
+  const [header, first, second] = fs.readFileSync(book.indexFile, 'utf8').trimEnd().split('\n');
+  const damagedIndex = `${header}\n${first}\nbroken row\n${second}\n2;77`;
+  fs.writeFileSync(book.indexFile, damagedIndex);
+  book.indexVersion = 0;
+  await log.writeLine({ message: 'after restart', timestamp });
+  assert.ok(fs.readFileSync(book.indexFile, 'utf8').startsWith(damagedIndex + '\n3;'));
+  assert.deepEqual((await log.getLogs()).logs.map(entry => entry.message).sort(), ['after restart', 'first', 'second']);
+  const json = await log.getLogs({ returnType: 'json', streamJson: true });
+  const chunks = [];
+  for await (const chunk of json.json) chunks.push(chunk);
+  assert.deepEqual(JSON.parse(Buffer.concat(chunks).toString()).map(entry => entry.message).sort(), ['after restart', 'first', 'second']);
+  assert.equal(json.exportWarnings.skippedRecords, 2);
+  const csv = await log.getLogs({ returnType: 'csv', streamCsv: true });
+  assert.equal(csv.exportWarnings.skippedRecords, 2);
+  assert.deepEqual(csv.csv.split('\n').sort(), ['after restart', 'first', 'second']);
+  assert.equal(errors.filter(args => String(args[0]).includes('invalid log index')).length, 1);
+});
+
+test('failed index initialization can be retried without marking the book ready', async t => {
+  const log = await createLog(t);
+  const timestamp = new Date(2026, 0, 2, 12);
+  await log.writeLine({ message: 'before', timestamp });
+  const book = log.getLogBook(timestamp);
+  await book.closeIdleWriteStreams();
+  book.indexVersion = 0;
+  const original = book.hasTrailingNewline.bind(book);
+  const failure = t.mock.method(book, 'hasTrailingNewline', () => { throw new Error('read failure'); });
+  await assert.rejects(book.ensureIndexFormat(), /read failure/);
+  assert.equal(book.indexVersion, 0);
+  failure.mock.restore();
+  assert.equal(original(book.indexFile), true);
+  await log.writeLine({ message: 'after', timestamp });
+  assert.deepEqual((await book.getLogs()).map(entry => entry.message), ['before', 'after']);
+});
+
+test('concurrent appends after an unparseable long tail retain the previous row number', async t => {
+  const log = await createLog(t);
+  const timestamp = new Date(2026, 0, 2, 12);
+  await log.writeLine({ message: 'before', timestamp });
+  const book = log.getLogBook(timestamp);
+  await book.closeIdleWriteStreams();
+  fs.appendFileSync(book.indexFile, 'invalid' + 'x'.repeat(9000));
+  book.indexVersion = 0;
+  await Promise.all(Array.from({ length: 10 }, (_, index) =>
+    log.writeLine({ message: `after ${index}`, timestamp })));
+  const entries = await book.getLogs();
+  assert.equal(entries.length, 11);
+  assert.deepEqual(entries.map(entry => entry.id.split('$')[1]).sort((a, b) => a - b),
+    Array.from({ length: 11 }, (_, index) => String(index)));
+  assert.equal(new Set(entries.map(entry => entry.message)).size, 11);
+});
+
+test('a failed log data write does not append an index entry', async t => {
+  const log = await createLog(t);
+  const timestamp = new Date(2026, 0, 2, 12);
+  await log.writeLine({ message: 'before', timestamp });
+  const book = log.getLogBook(timestamp);
+  const indexBefore = fs.readFileSync(book.indexFile, 'utf8');
+  const write = t.mock.method(book.logStream, 'write', (chunk, callback) => {
+    queueMicrotask(() => callback(new Error('data write failed')));
+    return false;
+  });
+  await assert.rejects(log.writeLine({ message: 'failed', timestamp }), /data write failed/);
+  write.mock.restore();
+  await flush(book.indexStream);
+  assert.equal(fs.readFileSync(book.indexFile, 'utf8'), indexBefore);
 });
 
 test('lastLog includes the matching entry and later-written entries', async t => {
@@ -818,7 +907,7 @@ test('paged text searches retain only bounded metadata, not every matching messa
   assert.equal(book.fdRead, null);
 });
 
-test('message search closes its read descriptor if a later index row is invalid', async t => {
+test('message search skips a later invalid index row and closes its read descriptor', async t => {
   const log = await createLog(t);
   const timestamp = new Date(2026, 0, 2, 12, 0, 0);
   for (let index = 0; index < 70; index++) {
@@ -828,7 +917,7 @@ test('message search closes its read descriptor if a later index row is invalid'
   await Promise.all([flush(book.indexStream), flush(book.logStream)]);
   fs.appendFileSync(book.indexFile, 'invalid row\n');
 
-  await assert.rejects(book.getLogs({ message: 'searchable' }), /Invalid log index row/);
+  assert.equal((await book.getLogs({ message: 'searchable' })).length, 70);
   assert.equal(book.fdRead, null);
 });
 

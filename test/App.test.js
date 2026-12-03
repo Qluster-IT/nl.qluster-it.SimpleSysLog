@@ -187,6 +187,19 @@ test('startup announces API readiness without waiting for BLL', async t => {
   assert.deepEqual(app.notices, ['widget_features_notice']);
 });
 
+test('storage initialization failures are reported without an unhandled rejection', async t => {
+  const { app, settings, errors } = createApp();
+  prepareStartup(t, app, settings);
+  BL.init.mock.mockImplementation(async () => ({ ready: Promise.resolve() }));
+  app.initRealApp = async () => { throw new Error('index unavailable'); };
+  await app.onInit();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(app.apiReady, true);
+  assert.equal(errors.length, 1);
+  assert.equal(errors[0][0], 'Unable to initialize log storage');
+  assert.match(errors[0][1].message, /index unavailable/);
+});
+
 test('the widget release notification is attempted once, even when delivery fails', async t => {
   for (const fail of [false, true]) {
     const { app, settings, errors } = createApp();

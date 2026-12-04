@@ -1498,5 +1498,20 @@
     "ru": "Улучшены обработка повреждённых индексов журналов и надёжность.",
     "ko": "손상된 로그 인덱스 처리와 안정성을 개선했습니다.",
     "ar": "تم تحسين التعامل مع فهارس السجلات التالفة وتحسين الموثوقية."
+  },
+  "4.0.4": {
+    "en": "Fixed Syslog Server startup and settings saving.",
+    "nl": "Het starten van de Syslog Server en het opslaan van instellingen hersteld.",
+    "da": "Rettede opstart af Syslog Server og lagring af indstillinger.",
+    "de": "Start des Syslog-Servers und Speichern der Einstellungen korrigiert.",
+    "es": "Se corrigieron el inicio del servidor Syslog y el guardado de ajustes.",
+    "fr": "Correction du démarrage du serveur Syslog et de l'enregistrement des paramètres.",
+    "it": "Corretti l'avvio del server Syslog e il salvataggio delle impostazioni.",
+    "no": "Rettet oppstart av Syslog Server og lagring av innstillinger.",
+    "sv": "Åtgärdade start av Syslog Server och sparande av inställningar.",
+    "pl": "Naprawiono uruchamianie serwera Syslog i zapisywanie ustawień.",
+    "ru": "Исправлены запуск сервера Syslog и сохранение настроек.",
+    "ko": "Syslog 서버 시작 및 설정 저장 문제를 수정했습니다.",
+    "ar": "تم إصلاح بدء تشغيل خادم Syslog وحفظ الإعدادات."
   }
 }

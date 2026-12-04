@@ -317,6 +317,10 @@ link.
 
 # Changelog
 
+## 4.0.4
+
+- Fixed Syslog Server startup and settings saving.
+
 ## 4.0.3
 
 - Improved handling of corrupted log indexes and reliability.

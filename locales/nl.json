@@ -1,6 +1,7 @@
 {
   "errors": {
-    "retentionDays": "Voer minimaal 1 dag in. Gebruik de actie voor het wissen van het volledige log om alles te verwijderen."
+    "retentionDays": "Voer minimaal 1 dag in. Gebruik de actie voor het wissen van het volledige log om alles te verwijderen.",
+    "syslogServerPort": "Voer een poort tussen 1024 en 65535 in."
   },
   "bllNotStartedYet": "De Better Logic Library-app is nog niet gestart.",
   "bllNotRunning": "De Better Logic Library-app moet actief zijn om deze functie te gebruiken.",

@@ -1,3 +1,4 @@
 {
+  "syslogServerPort": "Gib einen Port zwischen 1024 und 65535 ein.",
   "retentionDays": "Gib mindestens 1 Tag ein. Verwende zum Entfernen aller Eintr\u00e4ge die Aktion zum Leeren des gesamten Protokolls."
 }

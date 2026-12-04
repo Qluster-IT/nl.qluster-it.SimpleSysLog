@@ -1,3 +1,4 @@
 {
+  "syslogServerPort": "Enter a port between 1024 and 65535.",
   "retentionDays": "Enter at least 1 day. To delete everything, use the Clear the whole Log action."
 }

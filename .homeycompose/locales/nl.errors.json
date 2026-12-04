@@ -1,3 +1,4 @@
 {
+  "syslogServerPort": "Voer een poort tussen 1024 en 65535 in.",
   "retentionDays": "Voer minimaal 1 dag in. Gebruik de actie voor het wissen van het volledige log om alles te verwijderen."
 }

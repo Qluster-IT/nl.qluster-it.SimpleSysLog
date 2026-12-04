@@ -1,6 +1,7 @@
 {
   "errors": {
-    "retentionDays": "Podaj co najmniej 1 dzień. Aby usunąć wszystko, użyj akcji czyszczenia całego dziennika."
+    "retentionDays": "Podaj co najmniej 1 dzień. Aby usunąć wszystko, użyj akcji czyszczenia całego dziennika.",
+    "syslogServerPort": "Podaj port od 1024 do 65535."
   },
   "bllNotStartedYet": "Aplikacja Better Logic Library nie została jeszcze uruchomiona.",
   "bllNotRunning": "Aplikacja Better Logic Library musi być uruchomiona, aby użyć tej funkcji.",

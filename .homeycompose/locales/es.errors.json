@@ -1,3 +1,4 @@
 {
+  "syslogServerPort": "Introduce un puerto entre 1024 y 65535.",
   "retentionDays": "Introduce al menos 1 d\u00eda. Para eliminar todo, usa la acci\u00f3n para borrar el registro completo."
 }

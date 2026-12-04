@@ -1,6 +1,7 @@
 {
   "errors": {
-    "retentionDays": "Angiv mindst 1 dag. Brug handlingen til at rydde hele loggen for at slette alt."
+    "retentionDays": "Angiv mindst 1 dag. Brug handlingen til at rydde hele loggen for at slette alt.",
+    "syslogServerPort": "Angiv en port mellem 1024 og 65535."
   },
   "bllNotStartedYet": "Better Logic Library Appen er ikke startet endnu.",
   "bllNotRunning": "Better Logic Library Appen skal køre for at bruge denne funktion.",

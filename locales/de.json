@@ -1,6 +1,7 @@
 {
   "errors": {
-    "retentionDays": "Gib mindestens 1 Tag ein. Verwende zum Entfernen aller Einträge die Aktion zum Leeren des gesamten Protokolls."
+    "retentionDays": "Gib mindestens 1 Tag ein. Verwende zum Entfernen aller Einträge die Aktion zum Leeren des gesamten Protokolls.",
+    "syslogServerPort": "Gib einen Port zwischen 1024 und 65535 ein."
   },
   "bllNotStartedYet": "Die Better Logic Library App wurde noch nicht gestartet.",
   "bllNotRunning": "Die Better Logic Library App muss laufen, um diese Funktion zu nutzen.",

@@ -1,6 +1,7 @@
 {
   "errors": {
-    "retentionDays": "Saisissez au moins 1 jour. Pour tout supprimer, utilisez l'action permettant d'effacer tout le journal."
+    "retentionDays": "Saisissez au moins 1 jour. Pour tout supprimer, utilisez l'action permettant d'effacer tout le journal.",
+    "syslogServerPort": "Saisissez un port entre 1024 et 65535."
   },
   "bllNotStartedYet": "L'application Better Logic Library n'a pas encore été démarrée.",
   "bllNotRunning": "L'application Better Logic Library doit être en cours d'exécution pour utiliser cette fonction.",

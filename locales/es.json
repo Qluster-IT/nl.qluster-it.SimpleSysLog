@@ -1,6 +1,7 @@
 {
   "errors": {
-    "retentionDays": "Introduce al menos 1 día. Para eliminar todo, usa la acción para borrar el registro completo."
+    "retentionDays": "Introduce al menos 1 día. Para eliminar todo, usa la acción para borrar el registro completo.",
+    "syslogServerPort": "Introduce un puerto entre 1024 y 65535."
   },
   "bllNotStartedYet": "La aplicación Better Logic Library aún no se ha iniciado.",
   "bllNotRunning": "La aplicación Better Logic Library debe estar en funcionamiento para usar esta función.",

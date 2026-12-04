@@ -1,6 +1,7 @@
 {
   "errors": {
-    "retentionDays": "Enter at least 1 day. To delete everything, use the Clear the whole Log action."
+    "retentionDays": "Enter at least 1 day. To delete everything, use the Clear the whole Log action.",
+    "syslogServerPort": "Enter a port between 1024 and 65535."
   },
   "bllNotStartedYet": "The Better Logic Library App has not been started yet.",
   "bllNotRunning": "The Better Logic Library App must be running to use this function.",

@@ -1,3 +1,4 @@
 {
+  "syslogServerPort": "Ange en port mellan 1024 och 65535.",
   "retentionDays": "Ange minst 1 dag. Anv\u00e4nd \u00e5tg\u00e4rden f\u00f6r att rensa hela loggen om du vill ta bort allt."
 }

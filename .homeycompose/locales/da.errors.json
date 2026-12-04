@@ -1,3 +1,4 @@
 {
+  "syslogServerPort": "Angiv en port mellem 1024 og 65535.",
   "retentionDays": "Angiv mindst 1 dag. Brug handlingen til at rydde hele loggen for at slette alt."
 }

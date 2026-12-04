@@ -1,6 +1,7 @@
 {
   "errors": {
-    "retentionDays": "최소 1일을 입력하세요. 모두 삭제하려면 전체 로그 삭제 작업을 사용하세요."
+    "retentionDays": "최소 1일을 입력하세요. 모두 삭제하려면 전체 로그 삭제 작업을 사용하세요.",
+    "syslogServerPort": "1024에서 65535 사이의 포트를 입력하세요."
   },
   "bllNotStartedYet": "Better Logic Library 앱이 아직 시작되지 않았습니다.",
   "bllNotRunning": "이 기능을 사용하려면 Better Logic Library 앱이 실행 중이어야 합니다.",

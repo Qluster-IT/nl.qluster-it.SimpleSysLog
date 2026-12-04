@@ -1,3 +1,4 @@
 {
+  "syslogServerPort": "Podaj port od 1024 do 65535.",
   "retentionDays": "Podaj co najmniej 1 dzie\u0144. Aby usun\u0105\u0107 wszystko, u\u017cyj akcji czyszczenia ca\u0142ego dziennika."
 }

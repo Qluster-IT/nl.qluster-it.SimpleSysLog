@@ -1,3 +1,4 @@
 {
+  "syslogServerPort": "Saisissez un port entre 1024 et 65535.",
   "retentionDays": "Saisissez au moins 1 jour. Pour tout supprimer, utilisez l'action permettant d'effacer tout le journal."
 }

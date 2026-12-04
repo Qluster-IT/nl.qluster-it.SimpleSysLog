@@ -11,6 +11,12 @@ const test = require('node:test');
 const vm = require('node:vm');
 const Syslog = require('../lib/simple-syslog-server');
 
+test('Syslog Server settings expose the allowed port range and default', () => {
+  const manifest = require('../drivers/syslogserver/driver.compose.json');
+  const port = manifest.settings.find(setting => setting.id === 'port');
+  assert.deepEqual([port.min, port.max, port.value, port.step], [1024, 65535, 1514, 1]);
+});
+
 test('Syslog Server loads without the debug package', () => {
   const script = `
     const Module = require('node:module');
@@ -64,25 +70,50 @@ test('server device initializes and accepts protocol, port and appName settings'
     console: { log() {}, warn() {}, error() {} }
   }, { filename: file });
   const device = new deviceModule.exports();
-  let settings = { protocol: 'tcp', port: 0, appName: 'Server', log_syslogs: true };
+  let settings = { transport: 'tcp', port: 0, appName: 'Server', log_syslogs: true };
   device.getSettings = () => settings;
   device.homey = { app: { Loggers: [] } };
   t.after(() => device.server.close());
-  const initialize = device.onInit();
-  await Promise.all([initialize, once(device.server.server, 'listening')]);
+  await device.onInit();
   const initialPort = device.server.server.address().port;
   for (const changes of [
-    { protocol: 'udp', port: initialPort },
-    { appName: 'Intercom' },
-    { port: 0 }
+    { transport: 'udp', port: initialPort },
+    { appName: 'Intercom' }
   ]) {
     const newSettings = { ...settings, ...changes };
-    const save = device.onSettings({ oldSettings: settings, newSettings, changedKeys: Object.keys(changes) });
-    await Promise.all([save, once(device.server.server, 'listening')]);
+    await device.onSettings({ oldSettings: settings, newSettings, changedKeys: Object.keys(changes) });
     assert.equal(device.listening, true);
     assert.equal(device.settings.appName, newSettings.appName);
-    assert.equal(device.server.server instanceof dgram.Socket, newSettings.protocol === 'udp');
+    assert.equal(device.server.server instanceof dgram.Socket, newSettings.transport === 'udp');
     if (newSettings.port) assert.equal(device.server.server.address().port, newSettings.port);
     settings = newSettings;
   }
+});
+
+test('server port setting rejects privileged and invalid ports without restarting', async () => {
+  const file = require.resolve('../drivers/syslogserver/device');
+  const deviceRequire = createRequire(file);
+  const deviceModule = { exports: {} };
+  vm.runInNewContext(fs.readFileSync(file, 'utf8'), {
+    require: name => name === 'homey' ? { Device: class {} } : deviceRequire(name),
+    module: deviceModule
+  }, { filename: file });
+  const device = new deviceModule.exports();
+  device.homey = { __: key => key };
+  const starts = [];
+  device.startSysLogServer = async settings => starts.push(settings);
+  const oldSettings = { port: 514, appName: 'old' };
+  for (const port of [0, 1, 514, 1023, 65536, 1024.5, '1514', null]) {
+    await assert.rejects(device.onSettings({
+      oldSettings, newSettings: { ...oldSettings, port }, changedKeys: ['port']
+    }), /errors\.syslogServerPort/);
+  }
+  assert.equal(starts.length, 0);
+  for (const port of [1024, 1514, 65535]) {
+    await device.onSettings({ oldSettings, newSettings: { ...oldSettings, port }, changedKeys: ['port'] });
+  }
+  await device.onSettings({
+    oldSettings, newSettings: { ...oldSettings, appName: 'new' }, changedKeys: ['appName']
+  });
+  assert.deepEqual(starts.map(settings => settings.port), [1024, 1514, 65535, 514]);
 });

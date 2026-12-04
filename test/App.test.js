@@ -481,7 +481,7 @@ test('a received syslog message that cannot be stored is logged by the server de
   const device = new deviceModule.exports();
   const errors = [];
   device.error = (...args) => errors.push(args);
-  device.getSettings = () => ({ protocol: 'udp', port: 5514, log_syslogs: true });
+  device.getSettings = () => ({ transport: 'udp', port: 5514, log_syslogs: true });
   device.homey = { app: { addLogToDB: async () => { throw new Error('App name must not be longer than 100 Characters.'); } } };
   await device.startSysLogServer();
   handlers.msg({ msg: 'message', tag: 'y'.repeat(101) });

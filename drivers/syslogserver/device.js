@@ -19,12 +19,16 @@ class SyslogServerDevice extends Homey.Device {
 			if (severity && severity.length > 0 && severity.indexOf(this) > -1) severity.splice(severity.indexOf(this), 1);
 		}
 		if (this.server) {
-			this.server.close();
+			await this.server.close();
 			delete this.server;
 		}
 	}
 
 	async onSettings({ oldSettings, newSettings, changedKeys }) {
+		if (changedKeys.includes('port') &&
+			(!Number.isInteger(newSettings.port) || newSettings.port < 1024 || newSettings.port > 65535)) {
+			throw new Error(this.homey.__('errors.syslogServerPort'));
+		}
 		await this.startSysLogServer(newSettings);
 	}
 
@@ -37,11 +41,11 @@ class SyslogServerDevice extends Homey.Device {
 
 
 		if (this.server) {
-			this.server.close();
+			await this.server.close();
 			delete this.server;
 		}
 		// Create our syslog server with the given transport
-		const socktype = this.settings.protocol === 'udp' ? 'UDP' : 'TCP'; //'UDP' or 'TCP' or 'TLS'
+		const socktype = this.settings.transport === 'udp' ? 'UDP' : 'TCP'; //'UDP' or 'TCP' or 'TLS'
 		const address = ''; // Any
 		const port = this.settings.port;
 		this.server = Syslog(socktype);
@@ -51,7 +55,7 @@ class SyslogServerDevice extends Homey.Device {
 		this.clients = [];
 		this.count = 0;
 
-		this.server.on('msg', data => {
+		await this.server.on('msg', data => {
 			//console.log('message received (%i) from %s:%i\n%o\n', ++this.count, data.address, data.port, data);
 			if (data && this.settings.log_syslogs === true) this.homey.app.addLogToDB(data.msg, data.tag, { facility: data.facilityCode, severity: data.severityCode, timestamp: data.timestamp, hostname: data.hostname, source: 'syslogserver' })
 				.catch(error => this.error('Received syslog message could not be logged', error));

@@ -18,6 +18,10 @@ With simple log You can:
 - JSON, CSV and Excel downloads stream to BLL when supported, reducing peak memory. JSON reads log messages in small batches without changing their order or contents. Unreadable entries are skipped; settings show a popup with the skipped count, and Flow exports report that count in the app diagnostics. Generation and upload failures still fail the export.
 - Use the API to retreive, add and clean logging.
 
+# Syslog Server
+
+The Syslog Server listens on ports 1024–65535 and defaults to port 1514 for new devices. Configure the sending device to use the same port.
+
 # Dashboard widget
 
 TWF exports and imports use the compressed v1 format; unreleased prototype encodings are not supported.

@@ -1,3 +1,4 @@
 {
+  "syslogServerPort": "Inserisci una porta tra 1024 e 65535.",
   "retentionDays": "Inserisci almeno 1 giorno. Per eliminare tutto, usa l'azione per cancellare l'intero registro."
 }

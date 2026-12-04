@@ -1,6 +1,7 @@
 {
   "errors": {
-    "retentionDays": "Ange minst 1 dag. Använd åtgärden för att rensa hela loggen om du vill ta bort allt."
+    "retentionDays": "Ange minst 1 dag. Använd åtgärden för att rensa hela loggen om du vill ta bort allt.",
+    "syslogServerPort": "Ange en port mellan 1024 och 65535."
   },
   "bllNotStartedYet": "Better Logic Library-appen har inte startats ännu.",
   "bllNotRunning": "Better Logic Library-appen måste köras för att använda den här funktionen.",
